@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WabiAI | The Sovereign Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+        :root { 
+            --primary: #00d4ff; 
+            --secondary: #ff007a; 
+            --bg: #020202; 
+            --text: #ffffff;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        .light-mode {
+            --bg: #f8fafc;
+            --text: #0f172a;
+            --glass: rgba(15, 23, 42, 0.03);
+            --border: rgba(15, 23, 42, 0.1);
+        }
+
+        body { 
+            background-color: var(--bg); 
+            color: var(--text); 
+            font-family: 'Inter', sans-serif; 
+            overflow-x: hidden; 
+            transition: background-color 0.5s ease, color 0.5s ease;
+        }
+        
+        /* 1. Typography & Gradients */
+        .wabi-gradient { 
+            background: linear-gradient(90deg, #00d4ff, #ff007a, #00d4ff); 
+            background-size: 200%; 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            animation: flow 5s linear infinite; 
+        }
+        @keyframes flow { to { background-position: 200% center; } }
+
+        /* 2. Hardware Frames */
+        .iphone-frame { 
+            width: 280px; height: 570px; 
+            background: #000; 
+            border: 9px solid #1a1a1a; 
+            border-radius: 48px; 
+            position: relative; 
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            z-index: 1;
+        }
+        .iphone-screen { 
+            position: absolute; inset: 4px; 
+            background: #000; border-radius: 38px; 
+            overflow: hidden; display: flex; flex-direction: column; z-index: 2;
+        }
+        .iphone-notch-mini {
+            position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+            width: 100px; height: 22px; background: #1a1a1a;
+            border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; z-index: 10;
+        }
+        
+        /* 3. Animations */
+        @keyframes float-alt {
+            0%, 100% { transform: perspective(1000px) rotateY(15deg) translateY(0); }
+            50% { transform: perspective(1000px) rotateY(25deg) translateY(-25px); }
+        }
+        @keyframes swing {
+            0%, 100% { transform: rotate(-5deg) scale(0.95); }
+            50% { transform: rotate(5deg) scale(1.05); }
+        }
+        @keyframes glide {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-35px); }
+        }
+        @keyframes shimmer {
+            0%, 100% { opacity: 0.3; transform: scaleX(0.9); }
+            50% { opacity: 1; transform: scaleX(1.1); }
+        }
+        
+        .robot-core { 
+            width: 80px; height: 80px; background: var(--primary); 
+            border-radius: 50%; filter: blur(20px); opacity: 0.6; 
+            animation: breathe 2s infinite; 
+        }
+        @keyframes breathe { 0%, 100% { transform: scale(1); opacity: 0.4; } 50% { transform: scale(1.4); opacity: 0.8; } }
+
+        /* 4. Components */
+        .glass { background: var(--glass); backdrop-filter: blur(12px); border: 1px solid var(--border); transition: 0.4s; }
+        .glass:hover { border-color: var(--primary); }
+
+        .marquee { display: flex; overflow: hidden; user-select: none; gap: 4rem; mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
+        .marquee-content { flex-shrink: 0; display: flex; justify-content: space-around; gap: 4rem; min-width: 100%; animation: scroll 20s linear infinite; }
+        @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+
+        /* Mode Toggle Button */
+        #mode-toggle {
+            cursor: pointer;
+            width: 45px; height: 45px;
+            display: flex; items-center: center; justify-content: center;
+            border-radius: 50%;
+            background: var(--glass);
+            border: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="fixed top-0 w-full z-[100] px-8 py-5 flex justify-between items-center backdrop-blur-lg border-b border-white/5">
+        <div class="text-2xl font-black wabi-gradient">WabiAI</div>
+        <div class="hidden md:flex gap-10 text-sm font-medium text-zinc-400">
+            <a href="#features" class="hover:text-white transition">Intelligence</a>
+            <a href="#bento" class="hover:text-white transition">Capabilities</a>
+            <a href="#pricing" class="hover:text-white transition">Pricing</a>
+            <a href="#contact" class="hover:text-white transition">Contact</a>
+        </div>
+        <div class="flex items-center gap-4">
+            <button id="mode-toggle" title="Toggle Light/Dark Mode">
+                <i class="fa-solid fa-circle-half-stroke"></i>
+            </button>
+            <a href="/auth" class="bg-cyan-500 text-black px-6 py-2.5 rounded-full font-bold text-xs hover:scale-105 transition">
+    Try Wabi Free
+</a>
+
+        </div>
+    </nav>
+
+    <section class="min-h-screen flex flex-col lg:flex-row items-center justify-center px-10 pt-32 gap-20">
+        <div class="lg:w-1/2 lg:ml-20" data-aos="fade-right">
+            <div class="inline-block px-4 py-1 rounded-full border border-cyan-500/30 text-cyan-400 text-[10px] font-bold tracking-widest mb-6 uppercase">Proto-4 Generation</div>
+            <h1 class="text-6xl md:text-8xl font-black leading-[0.9] mb-8">Evolve Beyond <br><span class="wabi-gradient">Interface.</span></h1>
+            <p class="text-zinc-500 text-lg mb-10 max-w-lg">The first AI companion that doesn't just process text—it visualizes intent through a neural holographic core.</p>
+            <div class="flex gap-4">
+                <button class="bg-cyan-500 text-black px-10 py-4 rounded-2xl font-black text-sm hover:shadow-[0_0_30px_rgba(0,212,255,0.4)] transition">LAUNCH SYSTEM</button>
+                <button class="glass px-10 py-4 rounded-2xl font-bold text-sm">SYSTEM SPECS</button>
+            </div>
+        </div>
+        <div class="lg:w-1/2 flex justify-center" data-aos="zoom-in">
+            <div class="iphone-frame">
+                <div class="iphone-notch-mini"></div>
+                <div class="iphone-screen">
+                    <div class="flex flex-col items-center justify-center h-full bg-black">
+                        <div class="robot-core"></div>
+                        <p class="mt-10 text-cyan-400 text-[10px] tracking-[0.3em] font-bold uppercase animate-pulse">Neural Link Active</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="py-20 border-y border-white/5">
+        <div class="marquee">
+            <div class="marquee-content font-black text-zinc-700 text-3xl">
+                <span>NVIDIA</span> <span>OPENAI</span> <span>SPACEX</span> <span>TESLA</span> <span>GOOGLE</span> <span>APPLE</span>
+            </div>
+            <div class="marquee-content font-black text-zinc-700 text-3xl">
+                <span>NVIDIA</span> <span>OPENAI</span> <span>SPACEX</span> <span>TESLA</span> <span>GOOGLE</span> <span>APPLE</span>
+            </div>
+        </div>
+    </div>
+
+ <section class="py-32 px-10 bg-zinc-950/20 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-16">
+            <div class="md:w-1/2" data-aos="fade-up">
+                <div class="relative w-72 h-72 mx-auto md:mx-0 flex items-center justify-center">
+                    <div class="absolute inset-0 bg-cyan-500/15 rounded-full blur-[80px] animate-pulse"></div>
+                    
+                    <div class="relative z-10 w-48 h-48 border border-white/10 rounded-[3rem] rotate-45 animate-[spin_12s_linear_infinite] flex items-center justify-center backdrop-blur-sm">
+                        <div class="w-32 h-32 border-2 border-cyan-500/40 rounded-full animate-[spin_8s_linear_infinite_reverse] flex items-center justify-center">
+                            <div class="w-12 h-12 bg-white rounded-full shadow-[0_0_30px_rgba(255,255,255,0.8)] animate-pulse"></div>
+                        </div>
+                        <div class="absolute -top-2 -left-2 w-4 h-4 bg-pink-500 rounded-full shadow-[0_0_15px_#ff007a]"></div>
+                        <div class="absolute -bottom-2 -right-2 w-4 h-4 bg-cyan-400 rounded-full shadow-[0_0_15px_#00d4ff]"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="md:w-1/2" data-aos="fade-left">
+                <h2 class="text-4xl font-black mb-6 uppercase tracking-tighter">Autonomously <br><span class="wabi-gradient">Sentient Logic.</span></h2>
+                <p class="text-zinc-500 text-lg mb-8 leading-relaxed">Wabi's core isn't programmed; it's trained through synaptic reinforcement, allowing it to solve creative problems that baffle standard LLMs.</p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="glass p-5 rounded-2xl border-white/5">
+                        <h4 class="text-cyan-400 font-black text-xl mb-1">Synapse-4</h4>
+                        <p class="text-[10px] text-zinc-500 uppercase font-bold tracking-widest">Engine Architecture</p>
+                    </div>
+                    <div class="glass p-5 rounded-2xl border-white/5">
+                        <h4 class="text-pink-500 font-black text-xl mb-1">Emotion-X</h4>
+                        <p class="text-[10px] text-zinc-500 uppercase font-bold tracking-widest">Contextual Layer</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="bento" class="py-32 px-10 max-w-7xl mx-auto">
+        <h2 class="text-4xl font-bold mb-16 text-center">Multi-Modal <span class="wabi-gradient">Powerhouse.</span></h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="md:col-span-2 glass p-10 rounded-[3rem] h-80 flex flex-col justify-end group overflow-hidden relative" data-aos="fade-up">
+                <div class="absolute top-0 right-0 p-10 opacity-10 group-hover:scale-125 transition duration-700">
+                    <i class="fa-solid fa-eye text-9xl"></i>
+                </div>
+                <h3 class="text-3xl font-bold mb-2 relative z-10">Neural Vision</h3>
+                <p class="text-zinc-500 relative z-10">Upload any image or video for real-time 3D object decomposition.</p>
+            </div>
+            <div class="glass p-10 rounded-[3rem] h-80 flex flex-col justify-end" data-aos="fade-up" data-aos-delay="100">
+                <h3 class="text-3xl font-bold mb-2">Voice Sync</h3>
+                <p class="text-zinc-500">0.2ms latency voice link.</p>
+            </div>
+            <div class="glass p-10 rounded-[3rem] h-80 flex flex-col justify-end" data-aos="fade-up">
+                <h3 class="text-3xl font-bold mb-2">Secure</h3>
+                <p class="text-zinc-500">Military-grade vault.</p>
+            </div>
+            <div class="md:col-span-2 glass p-10 rounded-[3rem] h-80 flex flex-col justify-end" data-aos="fade-up" data-aos-delay="100">
+                <h3 class="text-3xl font-bold mb-2">Global Context</h3>
+                <p class="text-zinc-500">Remembers everything you've ever said across all your devices.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 bg-zinc-900/30">
+        <div class="max-w-7xl mx-auto px-10 grid grid-cols-2 md:grid-cols-4 gap-10 text-center">
+            <div><h2 class="text-5xl font-black wabi-gradient">99%</h2><p class="text-zinc-500 text-xs mt-2 uppercase">Accuracy Rate</p></div>
+            <div><h2 class="text-5xl font-black wabi-gradient">50M+</h2><p class="text-zinc-500 text-xs mt-2 uppercase">Requests/Day</p></div>
+            <div><h2 class="text-5xl font-black wabi-gradient">142</h2><p class="text-zinc-500 text-xs mt-2 uppercase">Languages</p></div>
+            <div><h2 class="text-5xl font-black wabi-gradient">0.2s</h2><p class="text-zinc-500 text-xs mt-2 uppercase">Response Time</p></div>
+        </div>
+    </section>
+
+    <section class="py-32 px-10 relative overflow-hidden bg-zinc-950/50">
+        <div class="absolute top-1/4 -left-20 w-96 h-96 bg-cyan-500/10 blur-[120px] rounded-full animate-pulse"></div>
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row-reverse items-center gap-20 relative z-10">
+            <div class="lg:w-1/2" data-aos="fade-left" data-aos-delay="200">
+                <h2 class="text-4xl md:text-6xl font-black mb-6">Real-Time <br><span class="wabi-gradient">Neural Search.</span></h2>
+                <p class="text-zinc-500 text-lg leading-relaxed mb-8">WabiAI doesn't just guess. It browses the live web, verifies facts across 40+ sources, and cites its work in real-time.</p>
+                <div class="flex items-center gap-4 text-cyan-400 font-bold uppercase text-xs tracking-widest">
+                    <span class="relative flex h-3 w-3">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-3 w-3 bg-cyan-500"></span>
+                    </span>
+                    Live Web Sync Active
+                </div>
+            </div>
+            <div class="lg:w-1/2 flex justify-center" data-aos="zoom-in-right" data-aos-duration="1000">
+                <div class="iphone-frame" style="transform: perspective(1000px) rotateY(15deg); animation: float-alt 5s ease-in-out infinite;">
+                    <div class="iphone-notch-mini"></div>
+                    <div class="iphone-screen">
+                        <div class="relative w-full h-full flex flex-col items-center justify-center p-6 bg-[#050505]">
+                            <div class="absolute inset-0 bg-gradient-to-b from-cyan-500/10 to-transparent opacity-30"></div>
+                            <i class="fa-solid fa-magnifying-glass-chart text-4xl text-cyan-400 mb-6 animate-bounce"></i>
+                            <div class="w-full space-y-3 px-4">
+                                <div class="h-1.5 bg-cyan-500/50 rounded-full animate-[shimmer_2s_infinite]"></div>
+                                <div class="h-1.5 bg-white/10 rounded-full w-4/5 animate-[shimmer_2.5s_infinite]"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-32 px-10 relative overflow-hidden">
+        <div class="absolute bottom-0 right-0 w-80 h-80 bg-pink-500/5 blur-[100px] rounded-full animate-bounce" style="animation-duration: 10s;"></div>
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-20 relative z-10">
+            <div class="lg:w-1/2" data-aos="fade-right" data-aos-delay="200">
+                <h2 class="text-4xl md:text-6xl font-black mb-6">Infinite <br><span class="wabi-gradient">Context Memory.</span></h2>
+                <p class="text-zinc-500 text-lg leading-relaxed mb-8">Our proprietary "Aether Storage" allows WabiAI to remember a conversation from 6 months ago as clearly as today.</p>
+                <button class="glass px-8 py-3 rounded-full border border-white/10 text-xs font-bold uppercase tracking-widest hover:bg-cyan-500 hover:text-black transition-all">Explore Aether</button>
+            </div>
+            <div class="lg:w-1/2 flex justify-center" data-aos="zoom-out-up" data-aos-duration="1200">
+                <div class="iphone-frame" style="animation: swing 8s ease-in-out infinite;">
+                    <div class="iphone-notch-mini"></div>
+                    <div class="iphone-screen">
+                        <div class="w-full h-full bg-[#020202] flex items-center justify-center">
+                            <div class="relative scale-110">
+                                <div class="w-24 h-24 bg-pink-600/30 rounded-full blur-2xl animate-pulse"></div>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-14 h-14 border-2 border-dashed border-pink-500/50 rounded-full animate-[spin_15s_linear_infinite]"></div>
+                                </div>
+                                <div class="absolute -top-8 -left-8 w-10 h-10 glass rounded-2xl flex items-center justify-center border border-white/20 animate-bounce" style="animation-delay: 0.5s">
+                                    <i class="fa-solid fa-brain text-pink-400"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-32 px-10 relative overflow-hidden bg-zinc-950/50">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row-reverse items-center gap-20 relative z-10">
+            <div class="lg:w-1/2" data-aos="fade-up" data-aos-duration="1000">
+                <h2 class="text-4xl md:text-6xl font-black mb-6">Omni-Lingual <br><span class="wabi-gradient">Translation.</span></h2>
+                <p class="text-zinc-500 text-lg leading-relaxed mb-8">Break barriers in 142 languages with real-time emotion-aware dubbing. WabiAI speaks your soul, not just your words.</p>
+            </div>
+            <div class="lg:w-1/2 flex justify-center" data-aos="fade-right" data-aos-duration="1300">
+                <div class="iphone-frame" style="animation: glide 4s ease-in-out infinite;">
+                    <div class="iphone-notch-mini"></div>
+                    <div class="iphone-screen">
+                        <div class="w-full h-full bg-black flex flex-col items-center justify-center overflow-hidden">
+                            <div class="w-40 h-40 relative flex items-center justify-center">
+                                <div class="absolute inset-0 border-[0.5px] border-cyan-500/40 rounded-full animate-[spin_25s_linear_infinite]"></div>
+                                <div class="absolute inset-6 border-[0.5px] border-white/20 rounded-full animate-[spin_20s_linear_infinite_reverse]"></div>
+                                <i class="fa-solid fa-globe text-4xl text-white animate-pulse"></i>
+                                <div class="absolute -top-2 bg-white text-black text-[9px] px-3 py-1 rounded-full font-black shadow-lg shadow-white/20">ESP</div>
+                                <div class="absolute -bottom-2 bg-cyan-500 text-black text-[9px] px-3 py-1 rounded-full font-black">JPN</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+
+
+<section id="features" class="py-32 px-10 max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+            <div data-aos="fade-right">
+                <span class="text-cyan-400 text-[10px] font-black tracking-[0.3em] uppercase">System Capabilities</span>
+                <h2 class="text-5xl md:text-7xl font-black mt-4 leading-none">Limitless <br><span class="wabi-gradient">Intelligence.</span></h2>
+            </div>
+            <p class="text-zinc-500 max-w-xs text-sm leading-relaxed" data-aos="fade-left">
+                Our neural infrastructure scales horizontally, providing enterprise-grade logic for every single query.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 md:grid-rows-2 gap-6">
+            <div class="md:col-span-2 md:row-span-2 glass p-10 rounded-[3rem] relative overflow-hidden group" data-aos="zoom-in">
+                <div class="absolute top-0 right-0 p-8">
+                    <i class="fa-solid fa-microchip text-4xl text-cyan-500/20 group-hover:text-cyan-500/50 transition-all duration-500"></i>
+                </div>
+                <div class="h-full flex flex-col justify-end">
+                    <h3 class="text-3xl font-black mb-4">Quantum <br>Reasoning</h3>
+                    <p class="text-zinc-500 mb-6">Processes 4.2 trillion parameters per second using our proprietary "Sovereign-1" chipset architecture.</p>
+                    <div class="flex gap-2">
+                        <span class="bg-cyan-500/10 text-cyan-400 text-[10px] px-3 py-1 rounded-full font-bold">120ms Latency</span>
+                        <span class="bg-white/5 text-zinc-400 text-[10px] px-3 py-1 rounded-full font-bold">L40S Optimized</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="md:col-span-2 glass p-8 rounded-[2.5rem] flex flex-col justify-between group" data-aos="fade-left">
+                <div class="flex justify-between items-start">
+                    <div class="w-12 h-12 bg-pink-500/10 rounded-2xl flex items-center justify-center">
+                        <i class="fa-solid fa-eye text-pink-500"></i>
+                    </div>
+                    <span class="text-[10px] font-black text-zinc-600 uppercase">New Module</span>
+                </div>
+                <div>
+                    <h3 class="text-xl font-black mt-6">Spatial Vision v2</h3>
+                    <p class="text-zinc-500 text-sm mt-2">Upload CAD files or 4K video for instant neural decomposition and logic mapping.</p>
+                </div>
+            </div>
+
+            <div class="glass p-8 rounded-[2.5rem] group" data-aos="fade-up">
+                <div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-white/10 transition">
+                    <i class="fa-solid fa-shield-halved text-white"></i>
+                </div>
+                <h3 class="text-lg font-black">Zero-Knowledge</h3>
+                <p class="text-zinc-500 text-xs mt-2">Your data is never used for training. Period.</p>
+            </div>
+
+            <div class="glass p-8 rounded-[2.5rem] group" data-aos="fade-up" data-aos-delay="100">
+                <div class="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-white/10 transition">
+                    <i class="fa-solid fa-terminal text-cyan-400"></i>
+                </div>
+                <h3 class="text-lg font-black">API Mesh</h3>
+                <p class="text-zinc-500 text-xs mt-2">Seamlessly hooks into Python, Rust, and Node.js environments.</p>
+            </div>
+        </div>
+    </section>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
+    <section id="pricing" class="py-32 px-10">
+        <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-8">
+            <div class="glass p-12 rounded-[3.5rem]" data-aos="fade-right">
+                <h4 class="text-xl font-bold mb-2">Explorer</h4>
+                <div class="text-5xl font-black mb-6">$0 <span class="text-lg text-zinc-500 font-normal">/mo</span></div>
+                <ul class="space-y-4 mb-10 text-zinc-400">
+                    <li><i class="fa-solid fa-check text-cyan-400 mr-2"></i> Standard Model</li>
+                    <li><i class="fa-solid fa-check text-cyan-400 mr-2"></i> Voice Assistance</li>
+                    <li><i class="fa-solid fa-check text-cyan-400 mr-2"></i> 5GB Cloud Memory</li>
+                </ul>
+                <button class="w-full py-4 rounded-2xl border border-white/10 font-bold hover:bg-white hover:text-black transition">Get Started</button>
+            </div>
+            <div class="glass p-12 rounded-[3.5rem] border-cyan-500/50 bg-cyan-500/5" data-aos="fade-left">
+                <div class="flex justify-between items-start">
+                    <h4 class="text-xl font-bold mb-2">Wabi Pro</h4>
+                    <span class="bg-cyan-500 text-black text-[10px] font-bold px-3 py-1 rounded-full uppercase">Most Popular</span>
+                </div>
+                <div class="text-5xl font-black mb-6">$19 <span class="text-lg text-zinc-500 font-normal">/mo</span></div>
+                <ul class="space-y-4 mb-10 text-zinc-400">
+                    <li><i class="fa-solid fa-check text-cyan-400 mr-2"></i> Wabi-4 Ultra Model</li>
+                    <li><i class="fa-solid fa-check text-cyan-400 mr-2"></i> Unlimited File Analysis</li>
+                    <li><i class="fa-solid fa-check text-cyan-400 mr-2"></i> Infinite Context Memory</li>
+                </ul>
+                <button class="w-full py-4 rounded-2xl bg-cyan-500 text-black font-black">UPGRADE NOW</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-32 px-10 bg-black/40">
+        <div class="max-w-3xl mx-auto">
+            <h2 class="text-3xl font-bold mb-12 text-center">Common Inquiries</h2>
+            <div class="space-y-4">
+                <details class="glass p-6 rounded-2xl cursor-pointer group">
+                    <summary class="list-none font-bold flex justify-between items-center">Is WabiAI private? <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition"></i></summary>
+                    <p class="mt-4 text-zinc-500 text-sm">Yes. All neural links are hardware-encrypted on your local machine before hitting our nodes.</p>
+                </details>
+                <details class="glass p-6 rounded-2xl cursor-pointer group">
+                    <summary class="list-none font-bold flex justify-between items-center">Can it code for me? <i class="fa-solid fa-plus text-xs group-open:rotate-45 transition"></i></summary>
+                    <p class="mt-4 text-zinc-500 text-sm">Wabi-4 is optimized for Python, React, and Rust with full architectural awareness.</p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="py-32 px-10 relative">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-20">
+            <div class="lg:w-1/2 flex justify-center" data-aos="fade-right">
+                <div class="iphone-frame" style="animation: float-alt 6s ease-in-out infinite;">
+                    <div class="iphone-notch-mini"></div>
+                    <div class="iphone-screen">
+                        <div class="h-full bg-gradient-to-br from-zinc-900 to-black p-8 flex flex-col justify-center">
+                            <div class="w-12 h-12 bg-cyan-500 rounded-full flex items-center justify-center mb-6">
+                                <i class="fa-solid fa-paper-plane text-black"></i>
+                            </div>
+                            <h4 class="text-white text-2xl font-black mb-2">Direct Link</h4>
+                            <p class="text-zinc-500 text-sm">Secure transmission channel established. Send your query through the neural network.</p>
+                            <div class="mt-8 space-y-4">
+                                <div class="h-10 bg-white/5 rounded-lg border border-white/10"></div>
+                                <div class="h-10 bg-white/5 rounded-lg border border-white/10"></div>
+                                <div class="h-24 bg-white/5 rounded-lg border border-white/10"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="lg:w-1/2" data-aos="fade-left">
+                <h2 class="text-4xl md:text-6xl font-black mb-6">Connect with <br><span class="wabi-gradient">The Core.</span></h2>
+                <form class="space-y-6">
+                    <div>
+                        <input type="text" placeholder="Identity/Name" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:border-cyan-500 outline-none transition">
+                    </div>
+                    <div>
+                        <input type="email" placeholder="Comms/Email" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:border-cyan-500 outline-none transition">
+                    </div>
+                    <div>
+                        <textarea placeholder="Your Intent/Message" rows="4" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:border-cyan-500 outline-none transition"></textarea>
+                    </div>
+                    <button class="bg-white text-black w-full py-5 rounded-2xl font-black text-lg hover:bg-cyan-500 transition-all">Transmit Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+
+    <section class="py-40 px-10 text-center relative overflow-hidden">
+        <div class="robot-core absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] opacity-10"></div>
+        <div class="relative z-10" data-aos="zoom-up">
+            <h2 class="text-5xl md:text-7xl font-black mb-8">Ready to evolve?</h2>
+            <a href="#" class="bg-white text-black px-12 py-5 rounded-full font-black text-xl hover:scale-110 transition inline-block">Initialize System</a>
+        </div>
+    </section>
+
+    <footer class="py-20 border-t border-white/5 px-10">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-10">
+            <div class="text-2xl font-black wabi-gradient">WabiAI</div>
+            <div class="flex gap-8 text-zinc-500 text-xs font-bold tracking-widest uppercase">
+                <a href="#">Security</a> <a href="#">Terms</a> <a href="#">API</a> <a href="#">Status</a>
+            </div>
+            <p class="text-zinc-600 text-[10px]">© 2026 WABI SYSTEMS. DEPLOYED IN NEURAL ORBIT.</p>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        AOS.init({ duration: 1000, once: true });
+
+        // Light/Dark Mode Logic
+        const toggleBtn = document.getElementById('mode-toggle');
+        const body = document.body;
+
+        toggleBtn.addEventListener('click', () => {
+            body.classList.toggle('light-mode');
+            const icon = toggleBtn.querySelector('i');
+            if(body.classList.contains('light-mode')) {
+                icon.classList.replace('fa-circle-half-stroke', 'fa-moon');
+            } else {
+                icon.classList.replace('fa-moon', 'fa-circle-half-stroke');
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+

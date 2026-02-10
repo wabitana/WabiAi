@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WabiAI | Evolution</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #00d4ff; --secondary: #ff007a; }
+        body { background-color: #0d0d0d; color: #ececec; font-family: 'Segoe UI', Roboto, sans-serif; }
+
+        .wabi-text {
+            background: linear-gradient(90deg, #00d4ff, #ff007a, #00d4ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: moveGradient 4s linear infinite;
+        }
+        @keyframes moveGradient { to { background-position: 200% center; } }
+
+        /* Holographic Robot */
+        .hologram-container { position: relative; width: 200px; height: 200px; }
+        .ring {
+            position: absolute; border: 2px solid var(--primary); border-radius: 50%;
+            animation: rotate 4s linear infinite; opacity: 0.3;
+        }
+        .core {
+            position: absolute; top: 25%; left: 25%; width: 50%; height: 50%;
+            background: radial-gradient(circle, var(--primary), transparent);
+            border-radius: 50%; filter: blur(10px); animation: breathe 2s ease-in-out infinite;
+        }
+        @keyframes rotate { from { transform: rotate(0deg) scale(1); } to { transform: rotate(360deg) scale(1.1); } }
+        @keyframes breathe { 0%, 100% { transform: scale(1); opacity: 0.8; } 50% { transform: scale(1.2); opacity: 1; } }
+
+        .cursor { display: inline-block; width: 8px; height: 18px; background: #fff; margin-left: 4px; animation: blink 0.8s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <aside class="w-72 bg-[#000000] border-r border-white/10 flex flex-col hidden md:flex">
+        <div class="p-4">
+            <button onclick="location.reload()" class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-white/5 border border-white/10">
+                <span class="font-bold text-lg wabi-text">WabiAI 4.0</span>
+                <i class="fa-solid fa-square-plus text-zinc-400"></i>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto px-3" id="historyList">
+            <div class="p-3 text-xs text-zinc-500 font-bold uppercase tracking-widest mt-4">Yesterday</div>
+            <div class="p-3 rounded-lg hover:bg-white/5 cursor-pointer text-sm truncate">Quantum Physics Basics</div>
+            <div class="p-3 rounded-lg hover:bg-white/5 cursor-pointer text-sm truncate">Travel Plan to Tokyo</div>
+        </div>
+
+
+
+        <div class="p-4 border-t border-white/10">
+            <button onclick="openProfileModal()"
+    class="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-white/10 transition">
+
+    <img id="profile-avatar"
+        src="https://api.dicebear.com/7.x/avataaars/svg?seed=User"
+        class="w-8 h-8 rounded-lg bg-zinc-800">
+
+    <span id="profile-name" class="text-sm font-medium">
+        Loading...
+    </span>
+
+    <i class="fa-solid fa-ellipsis ml-auto text-zinc-500"></i>
+</button>
+
+
+
+
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col bg-[#0d0d0d] relative">
+        <div id="chatWindow" class="flex-1 overflow-y-auto pt-10 px-4">
+            <div id="messageContainer" class="max-w-2xl mx-auto space-y-8 pb-32">
+                <div id="emptyState" class="text-center py-20">
+                    <h2 class="text-3xl font-bold wabi-text">WabiAI</h2>
+                    <p class="text-zinc-500 mt-2">The architecture of thought, visualized.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#0d0d0d] p-6">
+            <div class="max-w-3xl mx-auto bg-[#1a1a1a] border border-white/10 rounded-3xl shadow-2xl overflow-hidden">
+                <div id="uploadStatus" class="hidden px-4 py-2 bg-zinc-800/50 border-b border-white/5">
+                    <div class="flex items-center justify-between text-[10px] mb-1">
+                        <span id="fileName">document.pdf</span>
+                        <span id="uploadPercent">100%</span>
+                    </div>
+                    <div class="w-full bg-zinc-700 h-1 rounded-full overflow-hidden">
+                        <div id="uploadBar" class="bg-cyan-500 h-full w-0 transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-end p-2 gap-2">
+                    <label class="p-3 text-zinc-400 hover:text-cyan-400 cursor-pointer">
+                        <i class="fa-solid fa-paperclip text-lg"></i>
+                        <input type="file" class="hidden" onchange="simulateUpload(this)">
+                    </label>
+                    <textarea id="mainInput" rows="1" placeholder="Ask anything..." class="flex-1 bg-transparent border-none focus:ring-0 py-3 resize-none outline-none"></textarea>
+                    <button onclick="openVoice()" class="p-3 text-zinc-400 hover:text-pink-500"><i class="fa-solid fa-microphone-lines text-lg"></i></button>
+                    <button id="sendBtn" class="bg-white text-black h-10 w-10 rounded-2xl flex items-center justify-center hover:scale-95 transition">
+                        <i class="fa-solid fa-arrow-up"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+<div id="profileModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center">
+    <div class="bg-zinc-900 border border-white/10 w-80 rounded-3xl p-6 shadow-2xl relative">
+
+```
+    <!-- Close button -->
+    <button onclick="closeProfileModal()" 
+        class="absolute top-4 right-4 text-zinc-400 hover:text-white text-lg">
+        ✕
+    </button>
+
+    <div class="text-center">
+        <img id="profileAvatar"
+             src="https://api.dicebear.com/7.x/avataaars/svg?seed=User"
+             class="w-20 h-20 rounded-2xl mx-auto mb-4 bg-zinc-800">
+
+        <h3 id="profileName" class="text-xl font-bold">
+            User Name
+        </h3>
+
+        <p id="profileEmail" class="text-zinc-500 text-sm">
+    loading...
+</p>
+
+    </div>
+
+    <div class="mt-6 space-y-2">
+        <!-- Settings button -->
+        <button onclick="openSettingsModal()"
+            class="w-full text-left p-3 hover:bg-white/5 rounded-xl text-sm">
+            <i class="fa-solid fa-gear mr-3"></i> Settings
+        </button>
+
+        <!-- Logout button -->
+        <button onclick="window.location.href='/logout'"
+            class="w-full text-left p-3 hover:bg-red-500/10 text-red-400 rounded-xl text-sm">
+            <i class="fa-solid fa-sign-out mr-3"></i> Logout
+        </button>
+    </div>
+</div>
+```
+
+</div>
+
+
+
+
+
+<div id="settingsModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center">
+    <div class="bg-zinc-900 border border-white/10 w-96 rounded-3xl p-6 shadow-2xl relative">
+
+```
+    <!-- Close button -->
+    <button onclick="closeSettingsModal()" 
+        class="absolute top-4 right-4 text-zinc-400 hover:text-white text-lg">
+        ✕
+    </button>
+
+    <h3 class="text-xl font-bold mb-4">Account Settings</h3>
+
+    <form id="settingsForm" class="space-y-4">
+
+        <!-- Profile Photo -->
+        <div>
+            <label class="text-xs text-zinc-400">Profile Photo</label>
+
+<div class="flex items-center gap-4">
+    <img id="settingsAvatarPreview"
+         src="https://api.dicebear.com/7.x/avataaars/svg?seed=User"
+         class="w-14 h-14 rounded-xl bg-zinc-800 object-cover">
+
+    <input type="file"
+           id="profilePhoto"
+           accept="image/*"
+           class="text-sm text-zinc-400">
+</div>
+
+        </div>
+
+        <!-- Full Name -->
+        <div>
+            <label class="text-sm text-zinc-400">Full Name</label>
+            <input type="text" id="settingsName"
+                class="w-full mt-1 p-2 rounded-lg bg-zinc-800 border border-white/10 text-white">
+        </div>
+
+        <!-- Email -->
+        <div>
+            <label class="text-sm text-zinc-400">Email</label>
+            <input type="email" id="settingsEmail"
+                class="w-full mt-1 p-2 rounded-lg bg-zinc-800 border border-white/10 text-white">
+        </div>
+
+        <!-- Password -->
+        <div>
+            <label class="text-sm text-zinc-400">New Password</label>
+            <input type="password" id="settingsPassword"
+                class="w-full mt-1 p-2 rounded-lg bg-zinc-800 border border-white/10 text-white"
+                placeholder="Leave blank to keep current">
+        </div>
+
+        <button type="submit"
+            class="w-full bg-white text-black py-2 rounded-xl font-semibold hover:opacity-90">
+            Save Changes
+        </button>
+    </form>
+</div>
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <div id="voiceUI" class="fixed inset-0 bg-black/95 z-[60] hidden flex flex-col items-center justify-center">
+        <div class="hologram-container">
+            <div class="ring" style="inset: 0;"></div>
+            <div class="ring" style="inset: 10px; animation-duration: 6s; direction: reverse;"></div>
+            <div class="ring" style="inset: 20px; animation-duration: 3s;"></div>
+            <div class="core"></div>
+        </div>
+        <div class="mt-12 text-center">
+            <h2 id="voiceStatus" class="text-3xl font-light wabi-text tracking-tighter">I'm Listening</h2>
+            <p id="voiceSubtext" class="text-zinc-500 mt-4 max-w-sm px-10 italic">"How does photosynthesis work?"</p>
+        </div>
+        <button onclick="closeVoice()" class="mt-20 w-16 h-16 rounded-full border border-white/10 flex items-center justify-center text-white hover:bg-white/10"><i class="fa-solid fa-xmark text-xl"></i></button>
+    </div>
+
+    <script>
+        const input = document.getElementById('mainInput');
+        const container = id => document.getElementById(id);
+
+        // 1. Typewriter Effect Logic
+        async function typeMessage(element, text) {
+            let i = 0;
+            element.innerHTML = "";
+            const cursor = document.createElement('span');
+            cursor.className = 'cursor';
+            element.appendChild(cursor);
+
+            return new Promise(resolve => {
+                const interval = setInterval(() => {
+                    if (i < text.length) {
+                        cursor.before(text.charAt(i));
+                        i++;
+                        container('chatWindow').scrollTo(0, container('chatWindow').scrollHeight);
+                    } else {
+                        clearInterval(interval);
+                        cursor.remove();
+                        resolve();
+                    }
+                }, 20); // Letter speed
+            });
+        }
+
+        // 2. Chat Logic
+        document.getElementById('sendBtn').onclick = async () => {
+            const val = input.value.trim();
+            if(!val) return;
+            
+            container('emptyState').classList.add('hidden');
+            const userMsg = `<div class="flex justify-end"><div class="bg-zinc-800 px-4 py-2 rounded-2xl max-w-[80%]">${val}</div></div>`;
+            container('messageContainer').innerHTML += userMsg;
+            input.value = "";
+
+            const aiWrapper = document.createElement('div');
+            aiWrapper.className = "flex gap-4 p-4 rounded-2xl";
+            aiWrapper.innerHTML = `<div class="w-8 h-8 rounded-lg bg-cyan-600 flex-shrink-0 flex items-center justify-center text-[10px] font-bold">WA</div><div class="ai-text-node flex-1 pt-1"></div>`;
+            container('messageContainer').appendChild(aiWrapper);
+            
+            await typeMessage(aiWrapper.querySelector('.ai-text-node'), "I've analyzed your request. Based on the Wabi-4 protocol, here is the most optimized solution for your query...");
+        };
+
+        // 3. ChatGPT-style File Upload
+        function simulateUpload(input) {
+            const file = input.files[0];
+            if(!file) return;
+            
+            const bar = container('uploadStatus');
+            const progress = container('uploadBar');
+            container('fileName').innerText = file.name;
+            bar.classList.remove('hidden');
+            
+            let p = 0;
+            const interval = setInterval(() => {
+                p += 5;
+                progress.style.width = p + "%";
+                container('uploadPercent').innerText = p + "%";
+                if(p >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => bar.classList.add('hidden'), 1000);
+                    container('messageContainer').innerHTML += `<div class="flex justify-end"><div class="bg-zinc-800 px-4 py-2 rounded-2xl border border-cyan-500/30 flex items-center gap-3"><i class="fa-solid fa-file-lines text-cyan-400"></i> ${file.name}</div></div>`;
+                }
+            }, 50);
+        }
+
+        // 4. Voice Assistance (The Robot Mock Data)
+        function openVoice() {
+            container('voiceUI').classList.replace('hidden', 'flex');
+            setTimeout(() => {
+                container('voiceStatus').innerText = "Analyzing Audio...";
+                container('voiceSubtext').innerText = "Wabi is decoding your speech patterns...";
+            }, 2000);
+        }
+        function closeVoice() { container('voiceUI').classList.replace('flex', 'hidden'); }
+
+        // 5. Profile Toggle
+        function toggleProfile() { 
+            const modal = container('profileModal');
+            modal.classList.toggle('hidden');
+        }
+
+        // Auto-expand textarea
+        input.oninput = function() { this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'; };
+
+
+
+
+
+function openProfileModal() {
+document.getElementById("profileModal").classList.remove("hidden");
+}
+
+function closeProfileModal() {
+document.getElementById("profileModal").classList.add("hidden");
+}
+
+function openSettingsModal() {
+closeProfileModal();
+document.getElementById("settingsModal").classList.remove("hidden");
+}
+
+function closeSettingsModal() {
+document.getElementById("settingsModal").classList.add("hidden");
+}
+
+// Handle settings form submission
+document.getElementById("settingsForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const name = document.getElementById("settingsName").value;
+    const email = document.getElementById("settingsEmail").value;
+    const password = document.getElementById("settingsPassword").value;
+    const photoFile = document.getElementById("profilePhoto").files[0];
+
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("email", email);
+    formData.append("password", password);
+
+    if (photoFile) {
+        formData.append("profilePhoto", photoFile);
+    }
+
+    try {
+        const res = await fetch("/api/update-profile", {
+            method: "POST",
+            body: formData,
+            credentials: "include"
+        });
+
+        const result = await res.json();
+
+        if (result.success) {
+            alert("Profile updated!");
+
+            // Update UI instantly
+            if (result.user) {
+                document.getElementById("profileName").textContent = result.user.name;
+                document.getElementById("profile-name").textContent = result.user.name;
+                document.getElementById("profileEmail").textContent = result.user.email;
+
+
+                if (result.user.photo) {
+                    document.getElementById("profileAvatar").src = result.user.photo;
+                    document.getElementById("profile-avatar").src = result.user.photo;
+                }
+            }
+
+            closeSettingsModal();
+        } else {
+            alert(result.message || "Update failed");
+        }
+    } catch (err) {
+        alert("Server error");
+    }
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+    </script>
+
+
+
+<script>
+async function loadUser() {
+    try {
+        const res = await fetch("/api/auth/me", {
+            credentials: "include"
+        });
+
+        if (!res.ok) {
+            window.location.href = "/auth";
+            return;
+        }
+
+        const user = await res.json();
+
+       // Set name
+document.getElementById("profile-name").innerText = user.name;
+document.getElementById("profileName").innerText = user.name;
+
+// Set email
+document.getElementById("profileEmail").innerText = user.email;
+
+
+// Avatar logic
+const avatarUrl = user.photo
+  ? user.photo
+  : `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(user.name)}`;
+
+
+document.getElementById("profile-avatar").src = avatarUrl;
+document.getElementById("profileAvatar").src = avatarUrl;
+
+
+
+
+    } catch (err) {
+        window.location.href = "/auth";
+    }
+}
+
+// Load on page open
+loadUser();
+
+
+
+document.getElementById("profilePhoto").addEventListener("change", function () {
+    const file = this.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function (e) {
+        document.getElementById("settingsAvatarPreview").src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</script>
+
+</body>
+</html>
+
