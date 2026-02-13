@@ -14,6 +14,16 @@ const fs = require("fs");
 const authRoutes = require("./routes/auth");
 const chatRoutes = require("./routes/chat");
 const requireAuth = require("./middleware/authMiddleware");
+const adminRoutes = require("./routes/admin");
+const conversations = require("./routes/conversations");
+const adminAuthRoutes = require("./routes/adminAuth");
+const contactRoute = require("./routes/contact");
+
+
+
+
+
+
 
 const app = express();
 
@@ -123,7 +133,10 @@ app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 // =============================
 app.use("/api/auth", authRoutes);
 app.use("/api/chat", chatRoutes);
-
+app.use("/admin", adminRoutes);
+app.use("/api/conversations", conversations);
+app.use("/", adminAuthRoutes);
+app.use("/contact", contactRoute);
 // =============================
 // Google OAuth routes
 // =============================
@@ -265,6 +278,7 @@ app.post("/api/update-profile", upload.single("profilePhoto"), async (req, res) 
         res.json({ success: false, message: "Database error" });
     }
 });
+
 
 
 

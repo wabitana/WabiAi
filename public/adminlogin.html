@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WabiAI | Secure Access</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;900&display=swap');
+
+        body {
+            background: #020202;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Animated Background Gradients */
+        .bg-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+            border-radius: 50%;
+            z-index: -1;
+            filter: blur(80px);
+            animation: move 20s infinite alternate;
+        }
+
+        @keyframes move {
+            from { transform: translate(-20%, -20%); }
+            to { transform: translate(20%, 20%); }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .input-field {
+            background: rgba(0, 0, 0, 0.4) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            border-color: #00d4ff !important;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+            outline: none;
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00d4ff, transparent);
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scan 3s linear infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .wabi-logo-text {
+            background: linear-gradient(90deg, #00d4ff, #ff007a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+
+    <div class="relative w-full max-w-md px-6">
+        <div class="text-center mb-8">
+            <div class="inline-block p-3 rounded-2xl glass-card mb-4">
+                <i class="fa-solid fa-shield-halved text-2xl text-cyan-400"></i>
+            </div>
+            <h1 class="text-3xl wabi-logo-text italic tracking-tighter uppercase">Wabi_Vault</h1>
+            <p class="text-zinc-500 text-[10px] tracking-[0.4em] mt-2 uppercase">Identity Verification Required</p>
+        </div>
+
+        <div class="glass-card rounded-[2.5rem] p-10 relative overflow-hidden">
+            <div class="scan-line"></div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest ml-1">Admin Identity</label>
+                    <div class="relative mt-2">
+                        <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-zinc-600 text-xs"></i>
+                        <input 
+                            type="text" 
+                            placeholder="admin_id" 
+                            class="input-field w-full pl-10 pr-4 py-4 rounded-xl text-sm"
+                            required
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold text-zinc-500 uppercase tracking-widest ml-1">Access Key</label>
+                    <div class="relative mt-2">
+                        <i class="fa-solid fa-key absolute left-4 top-1/2 -translate-y-1/2 text-zinc-600 text-xs"></i>
+                        <input 
+                            type="password" 
+                            placeholder="••••••••" 
+                            class="input-field w-full pl-10 pr-4 py-4 rounded-xl text-sm"
+                            required
+                        />
+                    </div>
+                </div>
+
+                <button 
+                    type="submit" 
+                    class="w-full bg-white text-black font-black py-4 rounded-xl text-xs uppercase tracking-widest hover:bg-cyan-400 hover:scale-[1.02] transition-all duration-300"
+                >
+                    Establish Connection
+                </button>
+            </form>
+
+            <div class="mt-8 pt-6 border-t border-white/5 text-center">
+                <a href="#" class="text-zinc-600 text-[10px] uppercase font-bold hover:text-white transition">Lost Encryption Key?</a>
+            </div>
+        </div>
+
+        <p class="text-center text-zinc-700 text-[9px] mt-8 tracking-widest">
+            NODE: SYD-02 // SECURE TUNNEL: ACTIVE
+        </p>
+    </div>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const btn = e.target.querySelector('button');
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch animate-spin"></i> SYNCING...';
+
+    const username = e.target.querySelector('input[type="text"]').value;
+    const password = e.target.querySelector('input[type="password"]').value;
+
+    try {
+        const res = await fetch('/adminlogin', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+            alert(data.error || "Login failed");
+            btn.innerHTML = "Establish Connection";
+            return;
+        }
+
+        window.location.href = '/admin';
+
+    } catch (err) {
+        alert("Server error");
+        btn.innerHTML = "Establish Connection";
+    }
+});
+</script>
+
+</body>
+</html>

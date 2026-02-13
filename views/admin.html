@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WabiAI | Knowledge Command</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        
+        body {
+            background-color: #050505;
+            color: #e2e8f0;
+            font-family: 'Inter', sans-serif;
+            background-image: radial-gradient(circle at 50% -20%, #1e293b 0%, #050505 80%);
+            min-height: 100vh;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(0, 212, 255, 0.3);
+        }
+
+        .wabi-gradient-text {
+            background: linear-gradient(90deg, #00d4ff, #ff007a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        input, textarea {
+            background: rgba(0, 0, 0, 0.3) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            border-color: #00d4ff !important;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: white;
+            color: black;
+            font-weight: 800;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #00d4ff;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 212, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="max-w-6xl mx-auto">
+    <header class="flex justify-between items-center mb-10">
+    <div>
+        <h1 class="text-3xl font-extrabold tracking-tighter wabi-gradient-text italic">WabiAi _ CONTROL</h1>
+        <p class="text-zinc-500 text-xs uppercase tracking-[0.3em] mt-1">Knowledge Base Management</p>
+    </div>
+
+    <div class="flex items-center gap-6">
+        <div class="text-right hidden md:block">
+            <p class="text-[10px] text-zinc-500 font-bold uppercase">System Status</p>
+            <p class="text-green-400 text-xs font-mono animate-pulse">● NEURAL_LINK_STABLE</p>
+        </div>
+
+        <!-- Account Menu -->
+        <div class="relative">
+            <button id="accountBtn" class="glass-panel px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2 hover:border-cyan-400">
+                <i class="fa-solid fa-user"></i>
+                <span id="userName">User</span>
+            </button>
+
+            <div id="accountMenu" class="hidden absolute right-0 mt-3 w-56 glass-panel rounded-2xl p-4 space-y-3" style="z-index: 999;">
+                <div class="border-b border-white/10 pb-3">
+                    <p class="text-sm font-bold" id="accountName">Tolosa Chalchisa</p>
+                    <p class="text-xs text-zinc-400" id="accountEmail">tolosachalchisa@email.com</p>
+                </div>
+
+                <button class="w-full text-left text-sm hover:text-cyan-400">
+                    <i class="fa-solid fa-gear mr-2"></i> Account Settings
+                </button>
+
+                <button onclick="logout()" class="w-full text-left text-sm text-red-400 hover:text-red-500">
+                    <i class="fa-solid fa-right-from-bracket mr-2"></i> Logout
+                </button>
+            </div>
+        </div>
+    </div>
+</header>
+
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <div class="lg:col-span-7 space-y-6">
+                
+                <div class="glass-panel p-8 rounded-[2rem]">
+                    <div class="flex items-center gap-3 mb-6">
+                        <i class="fa-solid fa-file-pdf text-cyan-400"></i>
+                        <h2 class="font-bold text-lg">Ingest Document</h2>
+                    </div>
+                    <form id="uploadForm" class="space-y-4">
+                        <div class="relative group">
+                            <input type="file" name="file" id="fileInput" class="hidden" />
+                            <label for="fileInput" class="flex flex-col items-center justify-center border-2 border-dashed border-zinc-800 rounded-2xl p-10 cursor-pointer group-hover:border-cyan-500/50 transition">
+                                <i class="fa-solid fa-cloud-arrow-up text-3xl mb-2 text-zinc-600 group-hover:text-cyan-400"></i>
+                                <span class="text-zinc-400 text-sm" id="fileNameDisplay">Select PDF to train core</span>
+                            </label>
+                        </div>
+                        <button class="btn-primary w-full py-4 rounded-xl text-xs uppercase tracking-widest">
+                            Commence Upload
+                        </button>
+                    </form>
+                </div>
+
+                <div class="glass-panel p-8 rounded-[2rem]">
+                    <div class="flex items-center gap-3 mb-6">
+                        <i class="fa-solid fa-globe text-pink-500"></i>
+                        <h2 class="font-bold text-lg">Neural Text Ingestion</h2>
+                    </div>
+                    <div class="space-y-4">
+                        <input 
+                            type="text" 
+                            id="textSource"
+                            placeholder="Metadata Source (e.g. documentation.v1)"
+                            class="p-4 rounded-xl w-full text-sm"
+                        />
+                        <textarea
+                            id="textContent"
+                            placeholder="Paste raw data or website scrape here..."
+                            class="p-4 rounded-xl w-full h-48 text-sm"
+                        ></textarea>
+                        <button 
+                            onclick="submitText()" 
+                            class="btn-primary w-full py-4 rounded-xl text-xs uppercase tracking-widest"
+                        >
+                            Sync Text to Core
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5">
+                <div class="glass-panel p-8 rounded-[2rem] sticky top-10">
+                    <div class="flex justify-between items-center mb-8">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-database text-zinc-400"></i>
+                            <h2 class="font-bold text-lg">Active Memory</h2>
+                        </div>
+                        <span id="docCount" class="bg-white/5 px-3 py-1 rounded-full text-[10px] font-mono text-zinc-400">0 UNITS</span>
+                    </div>
+                    
+                    <div id="docList" class="space-y-3 max-h-[70vh] overflow-y-auto pr-2">
+                        </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+// File Name Display Update
+document.getElementById('fileInput').onchange = function() {
+    document.getElementById('fileNameDisplay').innerText = this.files[0].name;
+    document.getElementById('fileNameDisplay').classList.add('text-cyan-400');
+};
+
+async function loadDocs() {
+    const res = await fetch("/admin/documents");
+    const docs = await res.json();
+    const list = document.getElementById("docList");
+    const count = document.getElementById("docCount");
+    
+    list.innerHTML = "";
+    count.innerText = `${docs.length} UNITS`;
+
+    if (docs.length === 0) {
+        list.innerHTML = `
+            <div class="text-center py-10">
+                <i class="fa-solid fa-box-open text-zinc-800 text-4xl mb-4"></i>
+                <p class='text-zinc-600 text-sm'>Core memory is currently empty.</p>
+            </div>`;
+        return;
+    }
+
+    docs.forEach(doc => {
+        const item = document.createElement("div");
+        item.className = "flex justify-between items-center glass-panel p-4 rounded-2xl border-white/5 hover:bg-white/5";
+        item.innerHTML = `
+            <div class="overflow-hidden pr-4">
+                <div class="font-bold text-sm truncate">${doc.source}</div>
+                <div class="text-[10px] text-zinc-500 font-mono mt-1">
+                    <span class="text-cyan-500">${doc.type}</span> • ${doc.createdAt || "N/A"}
+                </div>
+            </div>
+            <button class="text-zinc-600 hover:text-red-500 transition-colors p-2">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        `;
+
+        item.querySelector("button").onclick = async () => {
+            if (!confirm("Defragment this unit from core memory?")) return;
+            await fetch("/admin/documents/" + encodeURIComponent(doc.source), { method: "DELETE" });
+            loadDocs();
+        };
+        list.appendChild(item);
+    });
+}
+
+async function submitText() {
+    const text = document.getElementById("textContent").value;
+    const source = document.getElementById("textSource").value;
+    if (!text.trim()) return alert("Input empty");
+
+    const res = await fetch("/admin/text", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, source })
+    });
+
+    document.getElementById("textContent").value = "";
+    document.getElementById("textSource").value = "";
+    loadDocs();
+}
+
+document.getElementById("uploadForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    await fetch("/admin/upload", { method: "POST", body: formData });
+    document.getElementById('fileNameDisplay').innerText = "Select PDF to train core";
+    loadDocs();
+});
+
+
+
+
+
+// Account dropdown toggle
+const accountBtn = document.getElementById("accountBtn");
+const accountMenu = document.getElementById("accountMenu");
+
+accountBtn.onclick = () => {
+    accountMenu.classList.toggle("hidden");
+};
+
+// Close dropdown when clicking outside
+document.addEventListener("click", (e) => {
+    if (!accountBtn.contains(e.target) && !accountMenu.contains(e.target)) {
+        accountMenu.classList.add("hidden");
+    }
+});
+
+// Example: load user data
+async function loadUser() {
+    try {
+        const res = await fetch("/api/admin");
+        const user = await res.json();
+        document.getElementById("userName").innerText = user.name;
+        document.getElementById("accountName").innerText = user.name;
+        document.getElementById("accountEmail").innerText = user.email;
+    } catch {
+        console.log("User not loaded");
+    }
+}
+
+async function logout() {
+    await fetch("/adminlogout", { method: "POST" });
+    window.location.href = "/adminlogin";
+}
+
+loadUser();
+loadDocs();
+</script>
+</body>
+</html>
+

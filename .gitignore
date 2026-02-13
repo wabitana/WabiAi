@@ -1,2 +1,16 @@
-.env
+# Dependencies
 node_modules/
+
+# Environment variables
+config/.env
+.env
+
+# Uploads
+server/uploads/
+
+# Logs
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db

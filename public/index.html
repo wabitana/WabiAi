@@ -107,6 +107,17 @@
             background: var(--glass);
             border: 1px solid var(--border);
         }
+
+
+        /* For screens 768px or smaller */
+@media (max-width: 400px) {
+    #nav123{
+        margin-left:135px;
+        position: absolute;
+        
+    }
+}
+
     </style>
 </head>
 <body>
@@ -119,7 +130,7 @@
             <a href="#pricing" class="hover:text-white transition">Pricing</a>
             <a href="#contact" class="hover:text-white transition">Contact</a>
         </div>
-        <div class="flex items-center gap-4">
+        <div class="flex items-center gap-4" id="nav123">
             <button id="mode-toggle" title="Toggle Light/Dark Mode">
                 <i class="fa-solid fa-circle-half-stroke"></i>
             </button>
@@ -136,7 +147,7 @@
             <h1 class="text-6xl md:text-8xl font-black leading-[0.9] mb-8">Evolve Beyond <br><span class="wabi-gradient">Interface.</span></h1>
             <p class="text-zinc-500 text-lg mb-10 max-w-lg">The first AI companion that doesn't just process text—it visualizes intent through a neural holographic core.</p>
             <div class="flex gap-4">
-                <button class="bg-cyan-500 text-black px-10 py-4 rounded-2xl font-black text-sm hover:shadow-[0_0_30px_rgba(0,212,255,0.4)] transition">LAUNCH SYSTEM</button>
+                <button class="bg-cyan-500 text-black px-10 py-4 rounded-2xl font-black text-sm hover:shadow-[0_0_30px_rgba(0,212,255,0.4)] transition" onclick="window.location.href='/auth'">LAUNCH SYSTEM</button>
                 <button class="glass px-10 py-4 rounded-2xl font-bold text-sm">SYSTEM SPECS</button>
             </div>
         </div>
@@ -398,7 +409,7 @@
         <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-8">
             <div class="glass p-12 rounded-[3.5rem]" data-aos="fade-right">
                 <h4 class="text-xl font-bold mb-2">Explorer</h4>
-                <div class="text-5xl font-black mb-6">$0 <span class="text-lg text-zinc-500 font-normal">/mo</span></div>
+                <div class="text-5xl font-black mb-6">ETB 0 <span class="text-lg text-zinc-500 font-normal">/mo</span></div>
                 <ul class="space-y-4 mb-10 text-zinc-400">
                     <li><i class="fa-solid fa-check text-cyan-400 mr-2"></i> Standard Model</li>
                     <li><i class="fa-solid fa-check text-cyan-400 mr-2"></i> Voice Assistance</li>
@@ -411,7 +422,7 @@
                     <h4 class="text-xl font-bold mb-2">Wabi Pro</h4>
                     <span class="bg-cyan-500 text-black text-[10px] font-bold px-3 py-1 rounded-full uppercase">Most Popular</span>
                 </div>
-                <div class="text-5xl font-black mb-6">$19 <span class="text-lg text-zinc-500 font-normal">/mo</span></div>
+                <div class="text-5xl font-black mb-6">ETB 150 <span class="text-lg text-zinc-500 font-normal">/mo</span></div>
                 <ul class="space-y-4 mb-10 text-zinc-400">
                     <li><i class="fa-solid fa-check text-cyan-400 mr-2"></i> Wabi-4 Ultra Model</li>
                     <li><i class="fa-solid fa-check text-cyan-400 mr-2"></i> Unlimited File Analysis</li>
@@ -461,18 +472,25 @@
             </div>
             <div class="lg:w-1/2" data-aos="fade-left">
                 <h2 class="text-4xl md:text-6xl font-black mb-6">Connect with <br><span class="wabi-gradient">The Core.</span></h2>
-                <form class="space-y-6">
-                    <div>
-                        <input type="text" placeholder="Identity/Name" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:border-cyan-500 outline-none transition">
-                    </div>
-                    <div>
-                        <input type="email" placeholder="Comms/Email" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:border-cyan-500 outline-none transition">
-                    </div>
-                    <div>
-                        <textarea placeholder="Your Intent/Message" rows="4" class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:border-cyan-500 outline-none transition"></textarea>
-                    </div>
-                    <button class="bg-white text-black w-full py-5 rounded-2xl font-black text-lg hover:bg-cyan-500 transition-all">Transmit Message</button>
-                </form>
+               <form id="contactForm" class="space-y-6">
+    <div>
+        <input id="name" type="text" placeholder="Identity/Name"
+        class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:border-cyan-500 outline-none transition">
+    </div>
+    <div>
+        <input id="email" type="email" placeholder="Comms/Email"
+        class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:border-cyan-500 outline-none transition">
+    </div>
+    <div>
+        <textarea id="message" placeholder="Your Intent/Message" rows="4"
+        class="w-full bg-white/5 border border-white/10 p-4 rounded-2xl focus:border-cyan-500 outline-none transition"></textarea>
+    </div>
+    <button type="submit"
+        class="bg-white text-black w-full py-5 rounded-2xl font-black text-lg hover:bg-cyan-500 transition-all">
+        Transmit Message
+    </button>
+</form>
+
             </div>
         </div>
     </section>
@@ -482,7 +500,7 @@
         <div class="robot-core absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] opacity-10"></div>
         <div class="relative z-10" data-aos="zoom-up">
             <h2 class="text-5xl md:text-7xl font-black mb-8">Ready to evolve?</h2>
-            <a href="#" class="bg-white text-black px-12 py-5 rounded-full font-black text-xl hover:scale-110 transition inline-block">Initialize System</a>
+            <a href="#" class="bg-white text-black px-12 py-5 rounded-full font-black text-xl hover:scale-110 transition inline-block" onclick="window.location.href='/auth'">Initialize System</a>
         </div>
     </section>
 
@@ -513,7 +531,32 @@
                 icon.classList.replace('fa-moon', 'fa-circle-half-stroke');
             }
         });
+
+
+
     </script>
+
+    <script>
+document.getElementById("contactForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const message = document.getElementById("message").value;
+
+    const res = await fetch("/contact", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, email, message }),
+    });
+
+    const data = await res.json();
+    alert(data.message || data.error);
+});
+</script>
+
 </body>
 </html>
 

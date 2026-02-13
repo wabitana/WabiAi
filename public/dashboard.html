@@ -37,11 +37,14 @@
         @keyframes blink { 50% { opacity: 0; } }
     </style>
 </head>
-<body class="flex h-screen overflow-hidden">
+<body class="flex h-[100dvh] overflow-hidden">
 
-    <aside class="w-72 bg-[#000000] border-r border-white/10 flex flex-col hidden md:flex">
+    <aside id="sidebar"
+    class="fixed md:static z-50 top-0 left-0 h-full w-72 bg-[#000000] border-r border-white/10 flex flex-col
+    transform -translate-x-full md:translate-x-0 transition-transform duration-300">
+
         <div class="p-4">
-            <button onclick="location.reload()" class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-white/5 border border-white/10">
+            <button onclick="newChat()" class="w-full flex items-center justify-between p-3 rounded-xl hover:bg-white/5 border border-white/10">
                 <span class="font-bold text-lg wabi-text">WabiAI 4.0</span>
                 <i class="fa-solid fa-square-plus text-zinc-400"></i>
             </button>
@@ -75,7 +78,36 @@
         </div>
     </aside>
 
+
+
+<div id="overlay"
+    class="fixed inset-0 bg-black/60 z-40 hidden md:hidden"
+    onclick="toggleSidebar()">
+</div>
+
+
+
+
+
+
+
+
     <main class="flex-1 flex flex-col bg-[#0d0d0d] relative">
+
+
+<div class="md:hidden flex items-center justify-between p-4 border-b border-white/10 bg-[#0d0d0d]">
+    <button onclick="toggleSidebar()" class="text-xl">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+    <span class="font-bold wabi-text">WabiAI</span>
+    <div></div>
+</div>
+
+
+
+
+
+
         <div id="chatWindow" class="flex-1 overflow-y-auto pt-10 px-4">
             <div id="messageContainer" class="max-w-2xl mx-auto space-y-8 pb-32">
                 <div id="emptyState" class="text-center py-20">
@@ -85,8 +117,10 @@
             </div>
         </div>
 
-        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#0d0d0d] p-6">
-            <div class="max-w-3xl mx-auto bg-[#1a1a1a] border border-white/10 rounded-3xl shadow-2xl overflow-hidden">
+        <div class="fixed md:absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#0d0d0d] p-3 md:p-6 z-10">
+
+            <div class="max-w-3xl mx-auto w-full
+ bg-[#1a1a1a] border border-white/10 rounded-3xl shadow-2xl overflow-hidden">
                 <div id="uploadStatus" class="hidden px-4 py-2 bg-zinc-800/50 border-b border-white/5">
                     <div class="flex items-center justify-between text-[10px] mb-1">
                         <span id="fileName">document.pdf</span>
@@ -288,22 +322,57 @@
         }
 
         // 2. Chat Logic
-        document.getElementById('sendBtn').onclick = async () => {
-            const val = input.value.trim();
-            if(!val) return;
-            
-            container('emptyState').classList.add('hidden');
-            const userMsg = `<div class="flex justify-end"><div class="bg-zinc-800 px-4 py-2 rounded-2xl max-w-[80%]">${val}</div></div>`;
-            container('messageContainer').innerHTML += userMsg;
-            input.value = "";
+     document.getElementById('sendBtn').onclick = async () => {
+    const val = input.value.trim();
+    if (!val) return;
 
-            const aiWrapper = document.createElement('div');
-            aiWrapper.className = "flex gap-4 p-4 rounded-2xl";
-            aiWrapper.innerHTML = `<div class="w-8 h-8 rounded-lg bg-cyan-600 flex-shrink-0 flex items-center justify-center text-[10px] font-bold">WA</div><div class="ai-text-node flex-1 pt-1"></div>`;
-            container('messageContainer').appendChild(aiWrapper);
-            
-            await typeMessage(aiWrapper.querySelector('.ai-text-node'), "I've analyzed your request. Based on the Wabi-4 protocol, here is the most optimized solution for your query...");
-        };
+    container('emptyState').classList.add('hidden');
+
+    const userMsg = `<div class="flex justify-end">
+        <div class="bg-zinc-800 px-4 py-2 rounded-2xl max-w-[85%] md:max-w-[70%]
+">${val}</div>
+    </div>`;
+    container('messageContainer').innerHTML += userMsg;
+
+    input.value = "";
+
+    const aiWrapper = document.createElement('div');
+    aiWrapper.className = "flex gap-4 p-4 rounded-2xl";
+    aiWrapper.innerHTML = `
+        <div class="w-8 h-8 rounded-lg bg-cyan-600 flex-shrink-0 flex items-center justify-center text-[10px] font-bold">WA</div>
+        <div class="ai-text-node flex-1 pt-1"></div>
+    `;
+    container('messageContainer').appendChild(aiWrapper);
+
+    const aiNode = aiWrapper.querySelector('.ai-text-node');
+
+    try {
+        const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+                message: val,
+                conversationId: currentConversationId
+            })
+        });
+
+        const data = await res.json();
+
+        if (data.conversationId) {
+            currentConversationId = data.conversationId;
+            localStorage.setItem("conversation_id", currentConversationId);
+            loadConversations();
+        }
+
+        await typeMessage(aiNode, data.reply);
+
+    } catch (err) {
+        aiNode.innerText = "Error: could not reach AI server.";
+    }
+};
+
+
 
         // 3. ChatGPT-style File Upload
         function simulateUpload(input) {
@@ -329,14 +398,150 @@
         }
 
         // 4. Voice Assistance (The Robot Mock Data)
-        function openVoice() {
-            container('voiceUI').classList.replace('hidden', 'flex');
-            setTimeout(() => {
-                container('voiceStatus').innerText = "Analyzing Audio...";
-                container('voiceSubtext').innerText = "Wabi is decoding your speech patterns...";
-            }, 2000);
+ let recognition;
+let isListening = false;
+
+function openVoice() {
+    container('voiceUI').classList.replace('hidden', 'flex');
+    container('voiceStatus').innerText = "I'm Listening";
+    container('voiceSubtext').innerText = "Speak now...";
+
+    startListening();
+}
+
+
+function startListening() {
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Voice recognition not supported in this browser.");
+        return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    isListening = true;
+
+    recognition.start();
+
+    recognition.onresult = async (event) => {
+        const transcript = event.results[0][0].transcript;
+
+        container('voiceStatus').innerText = "You said:";
+        container('voiceSubtext').innerText = transcript;
+
+        isListening = false;
+
+        await sendVoiceMessage(transcript);
+    };
+
+    recognition.onerror = (event) => {
+        container('voiceStatus').innerText = "Error";
+        container('voiceSubtext').innerText = event.error;
+        isListening = false;
+    };
+}
+
+
+async function sendVoiceMessage(text) {
+    container('voiceStatus').innerText = "Thinking...";
+    container('voiceSubtext').innerText = "Wabi is processing...";
+
+    try {
+        const res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+                message: text,
+                conversation_id: currentConversationId
+            })
+        });
+
+        const data = await res.json();
+
+        if (data.conversation_id) {
+            currentConversationId = data.conversation_id;
+            localStorage.setItem("conversation_id", currentConversationId);
+            loadConversations();
         }
-        function closeVoice() { container('voiceUI').classList.replace('flex', 'hidden'); }
+
+        container('voiceStatus').innerText = "Wabi says:";
+        container('voiceSubtext').innerText = data.reply;
+
+        speakReply(data.reply);
+
+    } catch (err) {
+        container('voiceStatus').innerText = "Server Error";
+        container('voiceSubtext').innerText = "Could not reach AI.";
+    }
+}
+
+
+function speakReply(text) {
+    const speech = new SpeechSynthesisUtterance(text);
+    speech.lang = "en-US";
+    speech.rate = 1;
+    speech.pitch = 1;
+
+    speech.onend = () => {
+        container('voiceStatus').innerText = "I'm Listening";
+        container('voiceSubtext').innerText = "Speak again...";
+        startListening(); // auto continue conversation
+    };
+
+    window.speechSynthesis.speak(speech);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        function closeVoice() {
+    if (recognition && isListening) {
+        recognition.stop();
+    }
+
+    window.speechSynthesis.cancel();
+    container('voiceUI').classList.replace('flex', 'hidden');
+}
+
 
         // 5. Profile Toggle
         function toggleProfile() { 
@@ -496,6 +701,91 @@ document.getElementById("profilePhoto").addEventListener("change", function () {
 
 
 
+function newChat() {
+    localStorage.removeItem("conversation_id");
+    currentConversationId = null;
+    container('messageContainer').innerHTML = "";
+    container('emptyState').classList.remove('hidden');
+}
+
+
+
+
+
+
+let currentConversationId = localStorage.getItem("conversation_id");
+
+
+async function loadConversations() {
+    const res = await fetch("/api/chat/conversations", {
+
+        credentials: "include"
+    });
+
+    const data = await res.json();
+
+    const list = document.getElementById("historyList");
+    list.innerHTML = "";
+
+    data.forEach(conv => {
+        const item = document.createElement("div");
+        item.className = "p-3 rounded-lg hover:bg-white/5 cursor-pointer text-sm truncate";
+        item.innerText = conv.title;
+
+        item.onclick = () => openConversation(conv.id);
+
+        list.appendChild(item);
+    });
+}
+
+
+
+
+
+async function openConversation(id) {
+    currentConversationId = id;
+localStorage.setItem("conversation_id", id);
+
+    const res = await fetch(`/api/chat/messages/${id}`, {
+
+        credentials: "include"
+    });
+
+    const history = await res.json();
+
+    const box = container('messageContainer');
+    box.innerHTML = "";
+
+    history.forEach(msg => {
+        if (msg.role === "user") {
+            box.innerHTML += `
+            <div class="flex justify-end">
+                <div class="bg-zinc-800 px-4 py-2 rounded-2xl max-w-[85%] md:max-w-[70%]
+">
+                    ${msg.content}
+                </div>
+            </div>`;
+        } else {
+            box.innerHTML += `
+            <div class="flex gap-4 p-4 rounded-2xl">
+                <div class="w-8 h-8 rounded-lg bg-cyan-600 flex-shrink-0 flex items-center justify-center text-[10px] font-bold">WA</div>
+                <div class="flex-1 pt-1">${msg.content}</div>
+            </div>`;
+        }
+    });
+}
+
+
+
+
+
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    const overlay = document.getElementById("overlay");
+
+    sidebar.classList.toggle("-translate-x-full");
+    overlay.classList.toggle("hidden");
+}
 
 
 
@@ -505,6 +795,18 @@ document.getElementById("profilePhoto").addEventListener("change", function () {
 
 
 
+
+async function initChat() {
+    await loadUser();
+    await loadConversations();
+
+    if (currentConversationId) {
+        openConversation(currentConversationId);
+    }
+}
+
+
+initChat();
 
 
 
